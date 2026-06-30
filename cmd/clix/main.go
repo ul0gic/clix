@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"time"
@@ -19,6 +20,16 @@ import (
 )
 
 var version = "dev"
+
+func resolveVersion() string {
+	if version != "dev" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return version
+}
 
 const requestTimeout = 30 * time.Second
 
@@ -47,7 +58,7 @@ func run(args []string) int {
 
 	switch rest[0] {
 	case "--version", "version":
-		fmt.Fprintln(os.Stdout, version)
+		fmt.Fprintln(os.Stdout, resolveVersion())
 		return 0
 	case "--help", "-h", "help":
 		usage(os.Stdout)
@@ -152,7 +163,10 @@ func build(g globals) (command.Deps, error) {
 	}
 
 	signer := oauth.NewSigner(cfg.APIKey, cfg.APISecret, cfg.AccessToken, cfg.AccessSecret)
-	hc := &http.Client{Timeout: requestTimeout}
+	hc := &http.Client{
+		Timeout:       requestTimeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
 	client := api.New(hc, signer, api.Options{DryRun: g.dryRun, DryRunOut: os.Stderr})
 
 	format := output.FormatLine

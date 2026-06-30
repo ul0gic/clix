@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/url"
@@ -12,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -20,6 +22,7 @@ const (
 	simpleUploadLimit = 5 << 20
 	chunkSize         = 4 << 20
 	maxStatusPolls    = 30
+	roNoFollow        = os.O_RDONLY | syscall.O_NOFOLLOW
 
 	mediaStateSucceeded = "succeeded"
 	mediaStateFailed    = "failed"
@@ -34,7 +37,12 @@ func (c *client) UploadMedia(ctx context.Context, path string) (string, []byte, 
 	if err := validMediaPath(path); err != nil {
 		return "", nil, err
 	}
-	data, err := os.ReadFile(path) //nolint:gosec // G304: path validated as a regular, non-symlink file
+	f, err := os.OpenFile(path, roNoFollow, 0) //nolint:gosec // G304: validated path; O_NOFOLLOW refuses symlink swap
+	if err != nil {
+		return "", nil, fmt.Errorf("opening media: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+	data, err := io.ReadAll(f)
 	if err != nil {
 		return "", nil, fmt.Errorf("reading media: %w", err)
 	}

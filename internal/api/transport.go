@@ -97,6 +97,9 @@ func (c *client) authedUserID(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if !validID(u.ID) {
+		return "", fmt.Errorf("authed user id %q: %w", u.ID, ErrInvalidID)
+	}
 	c.userID = u.ID
 	return c.userID, nil
 }
