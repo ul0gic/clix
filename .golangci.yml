@@ -1,0 +1,68 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+    - errorlint
+    - wrapcheck
+    - nilerr
+    - errname
+    - err113
+    - gosec
+    - bodyclose
+    - noctx
+    - contextcheck
+    - forcetypeassert
+    - makezero
+    - gocritic
+    - revive
+    - unconvert
+    - unparam
+    - misspell
+    - predeclared
+    - gocyclo
+    - cyclop
+    - funlen
+    - lll
+    - copyloopvar
+    - intrange
+    - usestdlibvars
+  settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    lll:
+      line-length: 120
+    funlen:
+      lines: 80
+      statements: 50
+    cyclop:
+      max-complexity: 15
+    gocyclo:
+      min-complexity: 15
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - funlen
+          - err113
+          - wrapcheck
+          - gosec
+
+formatters:
+  enable:
+    - gofumpt

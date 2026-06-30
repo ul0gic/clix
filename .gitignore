@@ -1,0 +1,7 @@
+/clix
+/dist/
+*.test
+*.out
+.DS_Store
+.claude/
+.project/
