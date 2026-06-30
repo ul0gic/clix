@@ -92,6 +92,7 @@ func bodyFormParams(req *http.Request) ([]param, error) {
 		return nil, fmt.Errorf("oauth: reading request body: %w", err)
 	}
 	_ = req.Body.Close() //nolint:errcheck // body already fully drained; nothing recoverable to report
+	// ReadAll drained req.Body; restore it (and GetBody/ContentLength) or the signed request sends no body
 	req.Body = io.NopCloser(bytes.NewReader(raw))
 	req.ContentLength = int64(len(raw))
 	req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(raw)), nil }
