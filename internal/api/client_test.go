@@ -129,7 +129,8 @@ func TestMe(t *testing.T) {
 }
 
 func TestLikeResolvesAndCachesUser(t *testing.T) {
-	c, rec := newClient(t,
+	c, rec := newClient(
+		t,
 		ok(`{"data":{"id":"77","name":"n","username":"u"}}`),
 		ok(`{"data":{"liked":true}}`),
 		ok(`{"data":{"liked":true}}`),
@@ -153,7 +154,8 @@ func TestLikeResolvesAndCachesUser(t *testing.T) {
 }
 
 func TestUnlikeUnretweetPaths(t *testing.T) {
-	c, rec := newClient(t,
+	c, rec := newClient(
+		t,
 		ok(`{"data":{"id":"77","name":"n","username":"u"}}`),
 		ok(`{}`),
 		ok(`{}`),
@@ -317,7 +319,8 @@ func TestUploadMediaChunked(t *testing.T) {
 	if err := os.WriteFile(path, big, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	c, rec := newClient(t,
+	c, rec := newClient(
+		t,
 		ok(`{"media_id_string":"vid9"}`),
 		ok(``),
 		ok(``),
