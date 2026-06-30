@@ -166,6 +166,7 @@ func build(g globals) (command.Deps, error) {
 		Render:    render,
 		AssumeYes: g.assumeYes,
 		Verbose:   g.verbose,
+		DryRun:    g.dryRun,
 	}, nil
 }
 
