@@ -22,7 +22,26 @@ This puts `clix` on your `$PATH` via `$GOBIN` / `$GOPATH/bin`. No shell installe
 
 ## Authentication
 
-`clix` uses an OAuth 1.0a 4-tuple: API key, API secret, access token, access secret. Get them from the [X Developer Portal](https://developer.x.com) under your app's Keys and Tokens tab. Credentials are read from the environment first, then a config file. They are never accepted as flags, which would expose them in `ps`.
+`clix` uses an OAuth 1.0a 4-tuple: API key, API secret, access token, access secret. There are no certificates.
+
+### 1. Get credentials from X
+
+1. Sign up for a free developer account at the [X Developer Portal](https://developer.x.com) and create a Project, then an App inside it.
+2. In the App's **User authentication settings**, set App permissions to **Read and write**. A read-only app cannot post, reply, or delete.
+3. Open the App's **Keys and Tokens** tab and collect four values:
+
+| Portal label | Maps to |
+|--------------|---------|
+| API Key (Consumer Key) | `CLIX_API_KEY` |
+| API Key Secret (Consumer Secret) | `CLIX_API_SECRET` |
+| Access Token | `CLIX_ACCESS_TOKEN` |
+| Access Token Secret | `CLIX_ACCESS_SECRET` |
+
+If you changed permissions in step 2 after the access token already existed, regenerate the access token and secret so they carry write access.
+
+### 2. Store them where clix looks
+
+clix reads the environment first, then the config file. Credentials are never accepted as flags, which would expose them in `ps`.
 
 **Environment variables** (all four required; if set, the config file is ignored):
 
